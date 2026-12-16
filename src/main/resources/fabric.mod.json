@@ -3,7 +3,7 @@
   "id": "cherryhud",
   "version": "${version}",
   "name": "Cherry HUD",
-  "description": "Half-transparent dark gray and light-pink cherry blossom HUD and utility mod for Minecraft 1.21.11.",
+  "description": "Half-transparent dark gray and light-pink cherry blossom HUD and utility mod strictly for Minecraft 1.21.11.",
   "authors": [
     "Cherry HUD"
   ],
@@ -21,7 +21,7 @@
   "depends": {
     "fabricloader": ">=0.16.0",
     "fabric-api": "*",
-    "minecraft": "~1.21.11",
+    "minecraft": "=1.21.11",
     "java": ">=21"
   }
 }
