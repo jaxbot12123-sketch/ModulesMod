@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.cherryhud.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AttackReachMixin",
+    "GameRendererFovMixin",
+    "GameRendererEffectsMixin",
+    "InGameHudCrosshairMixin",
+    "HandledScreenTooltipMixin",
+    "LivingEntityRenderMixin",
+    "HeldItemRendererMixin",
+    "CameraFreelookMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

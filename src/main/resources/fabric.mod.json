@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "cherryhud",
+  "version": "${version}",
+  "name": "Cherry HUD",
+  "description": "Half-transparent dark gray and light-pink cherry blossom HUD and utility mod for Minecraft 1.21.11.",
+  "authors": [
+    "Cherry HUD"
+  ],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.cherryhud.CherryHudClient"
+    ]
+  },
+  "mixins": [
+    "cherryhud.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
