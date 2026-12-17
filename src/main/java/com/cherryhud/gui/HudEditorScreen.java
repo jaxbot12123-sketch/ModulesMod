@@ -1,14 +1,14 @@
+
 package com.cherryhud.gui;
 
-import com.cherryhud.CherryHudClient;
 import com.cherryhud.config.CherryConfig;
 import com.cherryhud.hud.HudPositionManager;
 import com.cherryhud.module.Module;
 import com.cherryhud.module.ModuleManager;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -61,6 +61,7 @@ public class HudEditorScreen extends Screen {
         if (this.draggingModuleId != null) {
             int centerX = this.width / 2;
             int centerY = this.height / 2;
+
             context.fill(centerX, 0, centerX + 1, this.height, 0x55FFB7D5);
             context.fill(0, centerY, this.width, centerY + 1, 0x55FFB7D5);
         }
@@ -68,14 +69,25 @@ public class HudEditorScreen extends Screen {
         String banner = "Drag HUD modules • 8px grid & center snap • ESC to save & exit";
         int bw = this.textRenderer.getWidth(banner) + 18;
         int bx = (this.width - bw) / 2;
+
         context.fill(bx, 8, bx + bw, 24, CherryTheme.panelBg());
         drawBorder(context, bx, 8, bw, 16, CherryTheme.pinkMain());
-        context.drawCenteredTextWithShadow(this.textRenderer, banner, bx + bw / 2, 12, CherryTheme.pinkLight());
+
+        context.drawCenteredTextWithShadow(
+                this.textRenderer,
+                banner,
+                bx + bw / 2,
+                12,
+                CherryTheme.pinkLight()
+        );
 
         for (Module mod : moduleManager.getModules()) {
-            if (mod.getCategory() != Module.Category.HUD || !mod.isEnabled()) continue;
+            if (mod.getCategory() != Module.Category.HUD || !mod.isEnabled()) {
+                continue;
+            }
 
             HudPositionManager.HudPos pos = posManager.getOrCreate(mod.getId(), 8, 32);
+
             int w = Math.max(68, this.textRenderer.getWidth(mod.getName()) + 16);
             int h = 16;
 
@@ -94,17 +106,33 @@ public class HudEditorScreen extends Screen {
             pos = posManager.getOrCreate(mod.getId(), pos.x, pos.y);
 
             boolean isDragging = mod.getId().equals(draggingModuleId);
+
             BoxBounds bounds = new BoxBounds(pos.x, pos.y, w, h);
             boolean hovered = bounds.contains(mouseX, mouseY);
 
             int bg = isDragging ? 0x99342433 : CherryTheme.panelBg();
-            int border = (isDragging || hovered) ? CherryTheme.pinkLight() : CherryTheme.pinkMain();
+            int border = (isDragging || hovered)
+                    ? CherryTheme.pinkLight()
+                    : CherryTheme.pinkMain();
 
             context.fill(pos.x, pos.y, pos.x + w, pos.y + h, bg);
             drawBorder(context, pos.x, pos.y, w, h, border);
-            context.fill(pos.x, pos.y, pos.x + 2, pos.y + h, CherryTheme.pinkMain());
 
-            context.drawText(this.textRenderer, mod.getName(), pos.x + 6, pos.y + 4, CherryTheme.textPrimary(), true);
+            context.fill(
+                    pos.x, pos.y,
+                    pos.x + 2, pos.y + h,
+                    CherryTheme.pinkMain()
+            );
+
+            context.drawText(
+                    this.textRenderer,
+                    mod.getName(),
+                    pos.x + 6,
+                    pos.y + 4,
+                    CherryTheme.textPrimary(),
+                    true
+            );
+
             currentBoxes.put(mod.getId(), bounds);
         }
 
@@ -112,22 +140,38 @@ public class HudEditorScreen extends Screen {
             for (int gx : activeVerticalGuides) {
                 context.fill(gx, 0, gx + 1, this.height, 0xAAFFE4F0);
             }
+
             for (int gy : activeHorizontalGuides) {
                 context.fill(0, gy, this.width, gy + 1, 0xAAFFE4F0);
             }
         }
 
         drawResetButton(context, mouseX, mouseY);
+
         super.render(context, mouseX, mouseY, delta);
     }
 
     private void drawResetButton(DrawContext context, int mouseX, int mouseY) {
         boolean hovered = mouseX >= resetBtnX && mouseX <= resetBtnX + resetBtnW
                 && mouseY >= resetBtnY && mouseY <= resetBtnY + resetBtnH;
-        context.fill(resetBtnX, resetBtnY, resetBtnX + resetBtnW, resetBtnY + resetBtnH,
-                hovered ? 0x99342433 : CherryTheme.panelBg());
-        drawBorder(context, resetBtnX, resetBtnY, resetBtnW, resetBtnH,
-                hovered ? CherryTheme.pinkLight() : CherryTheme.pinkMain());
+
+        context.fill(
+                resetBtnX,
+                resetBtnY,
+                resetBtnX + resetBtnW,
+                resetBtnY + resetBtnH,
+                hovered ? 0x99342433 : CherryTheme.panelBg()
+        );
+
+        drawBorder(
+                context,
+                resetBtnX,
+                resetBtnY,
+                resetBtnW,
+                resetBtnH,
+                hovered ? CherryTheme.pinkLight() : CherryTheme.pinkMain()
+        );
+
         context.drawCenteredTextWithShadow(
                 this.textRenderer,
                 "Reset Positions",
@@ -138,41 +182,53 @@ public class HudEditorScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_1) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+
+        if (button == 0) {
             if (mouseX >= resetBtnX && mouseX <= resetBtnX + resetBtnW
                     && mouseY >= resetBtnY && mouseY <= resetBtnY + resetBtnH) {
+
                 this.draggingModuleId = null;
                 this.activeVerticalGuides.clear();
                 this.activeHorizontalGuides.clear();
+
                 this.posManager.resetDefaults();
                 CherryConfig.save(this.moduleManager, this.posManager);
+
                 return true;
             }
 
             for (Map.Entry<String, BoxBounds> entry : currentBoxes.entrySet()) {
                 if (entry.getValue().contains(mouseX, mouseY)) {
                     this.draggingModuleId = entry.getKey();
+
                     this.dragOffsetX = (int) mouseX - entry.getValue().x();
                     this.dragOffsetY = (int) mouseY - entry.getValue().y();
+
                     this.activeVerticalGuides.clear();
                     this.activeHorizontalGuides.clear();
+
                     return true;
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+
+        return super.mouseClicked(click, doubled);
     }
 
     @Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
-        if (this.draggingModuleId != null && button == GLFW.GLFW_MOUSE_BUTTON_1) {
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        if (this.draggingModuleId != null && click.button() == 0) {
             BoxBounds box = currentBoxes.get(this.draggingModuleId);
+
             int w = box != null ? box.w() : 70;
             int h = box != null ? box.h() : 16;
 
-            int rawX = (int) mouseX - this.dragOffsetX;
-            int rawY = (int) mouseY - this.dragOffsetY;
+            int rawX = (int) click.x() - this.dragOffsetX;
+            int rawY = (int) click.y() - this.dragOffsetY;
 
             int snappedX = Math.round((float) rawX / GRID_SIZE) * GRID_SIZE;
             int snappedY = Math.round((float) rawY / GRID_SIZE) * GRID_SIZE;
@@ -187,13 +243,17 @@ public class HudEditorScreen extends Screen {
                 snappedX = screenCenterX - w / 2;
                 activeVerticalGuides.add(screenCenterX);
             }
+
             if (Math.abs((rawY + h / 2) - screenCenterY) <= SNAP_THRESHOLD) {
                 snappedY = screenCenterY - h / 2;
                 activeHorizontalGuides.add(screenCenterY);
             }
 
             for (Map.Entry<String, BoxBounds> entry : currentBoxes.entrySet()) {
-                if (entry.getKey().equals(this.draggingModuleId)) continue;
+                if (entry.getKey().equals(this.draggingModuleId)) {
+                    continue;
+                }
+
                 BoxBounds other = entry.getValue();
 
                 if (Math.abs(rawX - other.x()) <= SNAP_THRESHOLD) {
@@ -216,32 +276,46 @@ public class HudEditorScreen extends Screen {
             int maxX = Math.max(4, this.width - w - 4);
             int maxY = Math.max(4, this.height - h - 4);
 
-            HudPositionManager.HudPos pos = posManager.getOrCreate(this.draggingModuleId, snappedX, snappedY);
+            HudPositionManager.HudPos pos = posManager.getOrCreate(
+                    this.draggingModuleId,
+                    snappedX,
+                    snappedY
+            );
+
             pos.x = Math.max(4, Math.min(snappedX, maxX));
             pos.y = Math.max(4, Math.min(snappedY, maxY));
+
             return true;
         }
-        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+
+        return super.mouseDragged(click, deltaX, deltaY);
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == GLFW.GLFW_MOUSE_BUTTON_1 && this.draggingModuleId != null) {
+    public boolean mouseReleased(Click click) {
+        if (click.button() == 0 && this.draggingModuleId != null) {
             this.draggingModuleId = null;
+
             this.activeVerticalGuides.clear();
             this.activeHorizontalGuides.clear();
+
             CherryConfig.save(moduleManager, posManager);
+
             return true;
         }
-        return super.mouseReleased(mouseX, mouseY, button);
+
+        return super.mouseReleased(click);
     }
 
     @Override
     public void removed() {
         this.draggingModuleId = null;
+
         this.activeVerticalGuides.clear();
         this.activeHorizontalGuides.clear();
+
         CherryConfig.save(moduleManager, posManager);
+
         super.removed();
     }
 
