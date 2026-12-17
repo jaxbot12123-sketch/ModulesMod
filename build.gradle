@@ -1,3 +1,4 @@
+
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.14.7'
     id 'maven-publish'
@@ -15,17 +16,21 @@ repositories {
         name = 'Fabric'
         url = 'https://maven.fabricmc.net/'
     }
+
+    mavenCentral()
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
 processResources {
     inputs.property "version", project.version
+
     filesMatching("fabric.mod.json") {
         expand "version": project.version
     }
@@ -43,6 +48,7 @@ java {
 
 jar {
     inputs.property "archivesName", project.base.archivesName
+
     from("LICENSE") {
         rename { "${it}_${inputs.properties.archivesName}" }
     }
